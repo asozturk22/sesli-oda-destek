@@ -12,7 +12,8 @@ import * as ed from '@noble/ed25519';
 
 const OUT = 'supporters.json';
 const STATE = 'state.json';
-const API = 'https://www.patreon.com/api/oauth2';
+const API = 'https://www.patreon.com/api/oauth2/v2';
+const TOKEN_URL = 'https://www.patreon.com/api/oauth2/token';
 const env = process.env;
 const args = process.argv.slice(2);
 const fakeFile = args.includes('--fake') ? args[args.indexOf('--fake') + 1] : null;
@@ -30,7 +31,7 @@ async function refreshToken() {
     client_id: env.PATREON_CLIENT_ID,
     client_secret: env.PATREON_CLIENT_SECRET
   });
-  const r = await fetch(API.replace('/api/oauth2', '') + '/api/oauth2/token', { method: 'POST', body });
+  const r = await fetch(TOKEN_URL, { method: 'POST', body });
   if (!r.ok) throw new Error('Anahtar yenilenemedi: ' + r.status);
   const j = await r.json();
   access = j.access_token;
