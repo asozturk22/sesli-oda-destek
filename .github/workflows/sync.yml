@@ -1,0 +1,45 @@
+name: Destekçi listesini güncelle
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # saatte bir
+  workflow_dispatch: {}      # elle de çalıştırılabilir (Actions > Run workflow)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --silent
+      - name: Patreon'dan oku ve imzala
+        env:
+          SIGN_KEY: ${{ secrets.SIGN_KEY }}
+          PATREON_ACCESS_TOKEN: ${{ secrets.PATREON_ACCESS_TOKEN }}
+          PATREON_REFRESH_TOKEN: ${{ secrets.PATREON_REFRESH_TOKEN }}
+          PATREON_CLIENT_ID: ${{ secrets.PATREON_CLIENT_ID }}
+          PATREON_CLIENT_SECRET: ${{ secrets.PATREON_CLIENT_SECRET }}
+        run: node sync.mjs
+      - name: Yenilenen Patreon anahtarını kaydet
+        if: hashFiles('.new-access') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          gh secret set PATREON_ACCESS_TOKEN < .new-access
+          gh secret set PATREON_REFRESH_TOKEN < .new-refresh
+          rm -f .new-access .new-refresh
+      - name: Değişiklikleri yükle
+        run: |
+          git config user.name "sesli-oda-bot"
+          git config user.email "steelheartsgamestudio@gmail.com"
+          git add supporters.json state.json
+          git diff --cached --quiet || (git commit -m "Destekçi listesi güncellendi" && git push)

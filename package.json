@@ -1,0 +1,7 @@
+{
+  "name": "sesli-oda-destek",
+  "private": true,
+  "type": "module",
+  "description": "Sesli Oda destekçi listesi (Patreon -> imzalı liste)",
+  "dependencies": { "@noble/ed25519": "^2.3.0" }
+}
