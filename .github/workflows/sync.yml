@@ -28,6 +28,7 @@ jobs:
           PATREON_REFRESH_TOKEN: ${{ secrets.PATREON_REFRESH_TOKEN }}
           PATREON_CLIENT_ID: ${{ secrets.PATREON_CLIENT_ID }}
           PATREON_CLIENT_SECRET: ${{ secrets.PATREON_CLIENT_SECRET }}
+          CAN_SAVE_TOKENS: ${{ secrets.GH_PAT != '' }}
         run: node sync.mjs
       - name: Yenilenen Patreon anahtarını kaydet
         if: hashFiles('.new-access') != ''

@@ -44,7 +44,7 @@ async function refreshToken() {
 async function api(path) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await fetch(path.startsWith('http') ? path : API + path, { headers: { Authorization: 'Bearer ' + access, 'User-Agent': 'SesliOda-Destek' } });
-    if (r.status === 401 && !refreshed) { await refreshToken(); continue; }
+    if (r.status === 401 && !refreshed && env.CAN_SAVE_TOKENS === 'true') { await refreshToken(); continue; }
     if (!r.ok) throw new Error('Patreon ' + r.status + ' ' + path);
     return r.json();
   }
@@ -54,7 +54,8 @@ async function api(path) {
 async function fetchMembers() {
   if (fakeFile) return readJson(fakeFile, []);
   // Anahtarın süresi dolmadan önce (14 günde bir) kendiliğinden yenile
-  if (!state.lastRefresh || Date.now() - Date.parse(state.lastRefresh) > 14 * 864e5) {
+  // Yeni anahtarı GitHub'a kaydedecek izin (GH_PAT) varsa yenile; yoksa eski anahtarı bozmamak için dokunma
+  if (env.CAN_SAVE_TOKENS === 'true' && (!state.lastRefresh || Date.now() - Date.parse(state.lastRefresh) > 14 * 864e5)) {
     try { await refreshToken(); } catch (e) { console.log('Uyarı:', e.message); }
   }
   const camps = await api('/campaigns');
