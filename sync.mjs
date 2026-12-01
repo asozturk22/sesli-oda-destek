@@ -31,8 +31,15 @@ async function refreshToken() {
     client_id: env.PATREON_CLIENT_ID,
     client_secret: env.PATREON_CLIENT_SECRET
   });
-  const r = await fetch(TOKEN_URL, { method: 'POST', body });
-  if (!r.ok) throw new Error('Anahtar yenilenemedi: ' + r.status);
+  // Patreon belgelerindeki biçim: parametreler adres satırında
+  const r = await fetch(TOKEN_URL + '?' + body.toString(), {
+    method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'SesliOda-Destek' }
+  });
+  if (!r.ok) {
+    let why = '';
+    try { const e = await r.json(); why = ' ' + (e.error || '') + ' ' + (e.error_description || ''); } catch {}
+    throw new Error('Anahtar yenilenemedi: ' + r.status + why);
+  }
   const j = await r.json();
   access = j.access_token;
   fs.writeFileSync('.new-access', j.access_token);
