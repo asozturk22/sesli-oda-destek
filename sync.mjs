@@ -14,7 +14,7 @@ const OUT = 'supporters.json';
 const STATE = 'state.json';
 const API = 'https://www.patreon.com/api/oauth2/v2';
 const TOKEN_URL = 'https://www.patreon.com/api/oauth2/token';
-const env = process.env;
+const env = Object.fromEntries(Object.entries(process.env).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v])); // kopyalarken giren boşlukları temizle
 const args = process.argv.slice(2);
 const fakeFile = args.includes('--fake') ? args[args.indexOf('--fake') + 1] : null;
 
